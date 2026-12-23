@@ -2,8 +2,6 @@
 
 Proyecto de simulación y entrenamiento de un cuadricóptero autónomo en **Unity 6** con **ML-Agents** (algoritmo PPO) capaz de navegar hacia metas 3D aleatorias, estabilizarse sobre el objetivo y esquivar obstáculos dinámicos (paredes verticales y horizontales) utilizando un sensor ToF 3D simulado de 14 haces.
 
-- **Autor:** Samuel Francisco Vera García
-- **Titulación:** Grado en Ingeniería Informática Industrial y Robótica — Universitat Politècnica de València (Campus d'Alcoi)
 
 ---
 
