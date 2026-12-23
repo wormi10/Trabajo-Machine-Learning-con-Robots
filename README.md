@@ -7,18 +7,36 @@ Proyecto de simulación y entrenamiento de un cuadricóptero autónomo en **Unit
 
 ## Estructura del repositorio
 
+El repositorio contiene los **dos proyectos de Unity por separado** según su finalidad:
+
 ```text
 .
-├── asdad/                       # Proyecto de Unity (escena de entrenamiento y evaluación)
+├── PruebasDron/                 # Proyecto de Unity para pruebas y demostración individual (inferencia)
 │   ├── Assets/
 │   │   ├── AgentesDron.cs       # Agente ML-Agents (27 observaciones: 13 estado/IMU + 14 rayos ToF 3D)
 │   │   ├── MetaAleatoria.cs     # Generación aleatoria de metas 3D
 │   │   ├── ParedObstaculo.cs    # Generación y orientación de paredes obstáculo (vertical/horizontal)
-│   │   ├── Drone.onnx           # Modelo ONNX integrado en Assets
+│   │   ├── CamaraLibreDron.cs   # Control de cámara libre y seguimiento automático del dron
+│   │   ├── Area_1.prefab        # Prefab completo (dron + pared + meta)
+│   │   ├── Models/
+│   │   │   ├── Drone_Final_v7.onnx  # Modelo final entrenado (asignado por defecto)
+│   │   │   └── Drone_v6.onnx        # Modelo alternativo v6
+│   │   ├── Editor/
+│   │   │   └── PruebasDronSetup.cs  # Utilidad de menú para montar/resetear la escena de prueba
 │   │   └── Scenes/
 │   │       └── SampleScene.unity
-│   ├── Packages/                # Dependencias de Unity (ML-Agents 4.1.0, URP 17.6.0)
-│   └── ProjectSettings/         # Configuración del proyecto Unity (capas, física, etc.)
+│   ├── Packages/                # Dependencias de Unity (ML-Agents 4.1.0, URP 17.6.0, Input System 1.20.0)
+│   └── ProjectSettings/         # Capas (Drone, Wall), matriz de colisiones y física
+├── asdad/                       # Proyecto de Unity para entrenamiento masivo (malla de agentes)
+│   ├── Assets/
+│   │   ├── AgentesDron.cs
+│   │   ├── MetaAleatoria.cs
+│   │   ├── ParedObstaculo.cs
+│   │   ├── Area_1.prefab
+│   │   └── Scenes/
+│   │       └── SampleScene.unity
+│   ├── Packages/
+│   └── ProjectSettings/
 ├── config/                      # Configuraciones YAML de entrenamiento PPO y currículum
 │   ├── dron_tof_paredes_v7.yaml # Configuración final con currículum progresivo (4M pasos)
 │   ├── dron_tof_paredes_v6.yaml # Configuración sin currículum (2.5M pasos)
@@ -72,25 +90,40 @@ pip install mlagents==1.1.0
 
 ## Instrucciones de instalación y ejecución
 
-### A. Ejecutar el modelo entrenado en Unity (Inferencia)
+### A. Ejecutar el proyecto de pruebas en Unity (`PruebasDron` — Inferencia)
 
 1. Clonar o descargar este repositorio:
    ```powershell
    git clone https://github.com/wormi10/Trabajo-Machine-Learning-con-Robots.git
    ```
-2. Abrir **Unity Hub** → **Add** → **Add project from disk** y seleccionar la carpeta `asdad/`.
+2. Abrir **Unity Hub** → **Add** → **Add project from disk** y seleccionar la carpeta **`PruebasDron/`**.
 3. Abrir el proyecto con **Unity `6000.6.2f1`**.
 4. Abrir la escena `Assets/Scenes/SampleScene.unity`.
-5. (Opcional) Verificar que el agente del dron tiene asignado el modelo `.onnx` en el componente **Behavior Parameters**:
+   - *(Opcional)* Si deseas reconstruir la escena por defecto, en el menú superior pulsa **`PruebasDron → Montar Escena de Prueba`**.
+5. Verificar en `Area_1 → drone2 → Behavior Parameters` que:
    - **Behavior Name:** `Drone`
-   - **Model:** `Assets/Drone.onnx` (o arrastrar `models/dron_tof_paredes_v7.onnx` a `Assets/` y asignarlo)
+   - **Model:** `Assets/Models/Drone_Final_v7.onnx` (también disponible `Drone_v6.onnx`)
    - **Behavior Type:** `Inference Only`
-   - En el script `DroneAgent`, se puede activar `Continuous Test Mode` para probar vuelos continuos sin reiniciar episodio.
-6. Pulsar **Play** en el Editor de Unity.
+   - **Decision Period** (en `Decision Requester`): `2`
+6. Pulsar **Play** en el Editor de Unity. Al estabilizarse sobre cada esfera objetivo, se genera automáticamente la siguiente meta aleatoria y una nueva pared obstáculo (vertical u horizontal).
 
-### B. Reproducir el entrenamiento desde cero
+#### Controles de cámara en `PruebasDron` (`CamaraLibreDron`)
+- **`W / A / S / D`** o **Flechas:** desplazar la cámara.
+- **`E` / `Espacio`** y **`Q` / `Ctrl`:** subir y bajar.
+- **`Shift` izquierdo:** aumentar velocidad de movimiento.
+- **Clic derecho mantenido + ratón:** rotar la vista.
+- **Rueda del ratón:** acercar / alejar.
+- **`F`:** volver a centrar la cámara en el dron.
+- **`C`:** alternar entre cámara libre y seguimiento automático del dron.
 
-1. Abrir `asdad/` en Unity y comprobar en **Behavior Parameters** que **Behavior Type** está en `Default` y el campo **Model** está vacío (`None`).
+#### Ajuste de la pared obstáculo (`Area_1 → Pared → Pared Obstaculo`)
+- **`Orientation Mode`:** `Aleatoria`, `SoloVertical` o `SoloHorizontal`.
+- **`Vertical Size` / `Horizontal Size`:** dimensiones en metros (`2.2 × 2.2 × 0.15` por defecto).
+- **`Wall Size Scale`:** multiplicador rápido de escala (`0.2` a `1.5`).
+
+### B. Reproducir el entrenamiento desde cero (`asdad`)
+
+1. Abrir la carpeta **`asdad/`** en **Unity Hub** con **Unity `6000.6.2f1`** y comprobar en **Behavior Parameters** que **Behavior Type** está en `Default` y el campo **Model** está vacío (`None`).
 2. Activar el entorno virtual de Python y ejecutar `mlagents-learn` desde la raíz del repositorio:
 
    ```powershell
