@@ -35,17 +35,35 @@ Proyecto de simulación y entrenamiento de un cuadricóptero autónomo en **Unit
 
 ### 1. Para ejecutar la simulación (inferencia en Unity)
 - **Unity Hub** con **Unity Editor `6000.6.2f1`** (Unity 6).
-- Los paquetes de Unity (`com.unity.ml-agents` `4.1.0`, `com.unity.ai.inference` `2.6.1`, `com.unity.render-pipelines.universal` `17.6.0`) se descargan automáticamente al abrir el proyecto mediante `Packages/manifest.json`.
+- Paquetes de Unity: `com.unity.ml-agents` (`4.1.0`), `com.unity.ai.inference` (`2.6.1`) y `com.unity.render-pipelines.universal` (`17.6.0`).
 
-### 2. Para reproducir el entrenamiento (opcional)
-- **Python 3.10.12** (recomendado mediante `venv` o `conda`).
+#### Cómo añadir/verificar el paquete ML-Agents en Unity
+Al abrir el proyecto, Unity descarga automáticamente las dependencias indicadas en `Packages/manifest.json`. Si necesitas instalar el paquete manualmente o verificar su versión:
+1. En Unity, abre **`Window → Package Manager`**.
+2. Pulsa el botón **`+`** (esquina superior izquierda) y selecciona **`Install package by name...`** (o **`Add package by name...`**).
+3. En **Name**, escribe `com.unity.ml-agents` y en **Version**, escribe `4.1.0` (opcional), luego pulsa **Install**.
+4. Comprueba que también aparece instalado **Inference Engine** (`com.unity.ai.inference`, versión `2.6.1`), necesario para ejecutar los modelos `.onnx`.
+
+### 2. Para reproducir el entrenamiento (entorno Python)
+- **Python `3.10.12`** (versión exacta recomendada y probada con ML-Agents 1.1.0).
 - **ML-Agents Python (`1.1.0`)** y **PyTorch (`2.2.2`)**.
 
-Instalación del entorno Python en Windows (PowerShell):
+#### Crear el entorno virtual con Python `3.10.12` (Windows PowerShell)
 
+**Opción A — Usando `venv` (con Python 3.10 instalado en el sistema):**
 ```powershell
-python -m venv .venv_mlagents
+py -3.10 -m venv .venv_mlagents
 .\.venv_mlagents\Scripts\Activate.ps1
+python --version   # Debe mostrar Python 3.10.12
+python -m pip install --upgrade pip
+pip install torch==2.2.2
+pip install mlagents==1.1.0
+```
+
+**Opción B — Usando Conda / Miniconda:**
+```powershell
+conda create -n mlagents python=3.10.12 -y
+conda activate mlagents
 pip install torch==2.2.2
 pip install mlagents==1.1.0
 ```
